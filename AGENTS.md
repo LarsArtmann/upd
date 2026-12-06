@@ -30,6 +30,9 @@ Go sources are formatted with **dprint** (`dprint.json`, applied repo-wide in `e
 
 VHS demos (`demo/*.tape`) are rendered with `vhs` and published to the [VHS cloud](https://vhs.charm.sh). GIFs are git-ignored — re-render with `nix run .#demo` anytime without committing binary files.
 
+- Plain `buildflow` is the canonical gate (`--dry-run --verbose` first); never overlap two
+  full BuildFlow runs (SQLITE_BUSY on every checkpoint).
+
 ## Conventions
 
 - **Nix-first**: all task automation lives in `flake.nix`. Do not add a Makefile or justfile.
