@@ -35,7 +35,7 @@
               pname = "upd";
               inherit version;
               src = ./.;
-              vendorHash = "sha256-h5k9KXOi/sU3MOFxtuR9U7CN5xc98aNDO1puyZBMyRY=";
+              vendorHash = "sha256-oKLctXcTChLuxd1picP6khV5NZMGfnROrY/2uARC4oM=";
               subPackages = [ "cmd/upd" ];
               env.GOEXPERIMENT = goExperiment;
               ldflags = [
