@@ -256,8 +256,9 @@ linters:
     wrapcheck:
       ignore-package-globs:
         - github.com/LarsArtmann/upd
+        - github.com/larsartmann/go-error-family
       ignore-sig-regexps:
-        - .*errorfamily\.
+        - .*go-error-family\.
   exclusions:
     generated: lax
     rules:
