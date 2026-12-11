@@ -11,9 +11,18 @@ import (
 // Conflict = state mismatch. Exit 1.
 //
 // Control-flow signals (ErrHelp, ErrVersion) live in config.go.
-// Sentinels double as parameterized error templates via the WithContext
-// factory idiom, which requires the concrete type; declaring them as the
-// error interface (erraudit's suggestion) would break all 11 call sites.
+//
+// Two declaration shapes satisfy erraudit's sentinel_concrete_type rule:
+//
+//   - Pure sentinels are declared as the error interface.
+//   - Sentinels that double as parameterized error templates keep the concrete
+//     *errorfamily.Error type, because the WithContext factory idiom needs it;
+//     erraudit reports those as load-bearing (suppressed via //nolint:erraudit).
+//
+// Every parameterized variant is built inside this package (see
+// NewPartialFailureError). erraudit's load-bearing check only sees in-package
+// selections, so a .WithContext call from another package is invisible to it
+// and its auto-fix rewrites the sentinel to error, which breaks that caller.
 var (
 	ErrFileNotFound = errorfamily.NewRejection(
 		"file.not_found",
@@ -31,22 +40,22 @@ var (
 		"registry.unavailable",
 		"NPM registry is unavailable",
 	) //nolint:erraudit
-	ErrVersionParse = errorfamily.NewCorruption(
+	ErrVersionParse error = errorfamily.NewCorruption(
 		"version.parse_failed",
 		"failed to parse semantic version",
-	) //nolint:erraudit
-	ErrNoLatestDistTag = errorfamily.NewCorruption(
+	)
+	ErrNoLatestDistTag error = errorfamily.NewCorruption(
 		"version.no_latest",
 		"no \"latest\" dist-tag found",
-	) //nolint:erraudit
-	ErrNoValidVersions = errorfamily.NewCorruption(
+	)
+	ErrNoValidVersions error = errorfamily.NewCorruption(
 		"version.no_versions",
 		"no valid versions found",
-	) //nolint:erraudit
-	ErrNoSemverVersions = errorfamily.NewCorruption(
+	)
+	ErrNoSemverVersions error = errorfamily.NewCorruption(
 		"version.no_semver",
 		"no valid semver versions found",
-	) //nolint:erraudit
+	)
 	ErrSectionNotFound = errorfamily.NewRejection( //nolint:erraudit
 		"json.section_missing",
 		"section not found in package configuration file",
@@ -72,3 +81,9 @@ var (
 		"invalid output format (use \"table\" or \"json\")",
 	)
 )
+
+// NewPartialFailureError returns ErrPartialFailure annotated with the number
+// of dependencies that could not be resolved.
+func NewPartialFailureError(failedCount int) error {
+	return ErrPartialFailure.WithContextAny("error_count", failedCount)
+}
