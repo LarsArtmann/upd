@@ -146,7 +146,7 @@ func finalizeRun(
 // through the returned error instead of parsing rendered output.
 func aggregateFailures(manifest upd.Manifest, errCount int) error {
 	errs := make([]error, 0, errCount+1)
-	errs = append(errs, upd.ErrPartialFailure.WithContextf("error_count", "%d", errCount))
+	errs = append(errs, upd.NewPartialFailureError(errCount))
 
 	for _, name := range manifest.SortedNames() {
 		for _, spec := range manifest[name] {
