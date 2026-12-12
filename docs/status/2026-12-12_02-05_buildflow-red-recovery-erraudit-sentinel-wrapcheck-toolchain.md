@@ -20,18 +20,18 @@
 
 ## TL;DR
 
-| Area | State |
-| --- | --- |
-| Build break (`ErrPartialFailure.WithContextf undefined`) | Fixed, tested, committed and pushed by the auto-commit daemon (`ad57a3b`, `2a611b4`) |
-| Root cause | Source-verified: BuildFlow's embedded erraudit repairer applies auto-fixes that skip `//nolint` suppression, and erraudit's load-bearing check is package-local |
-| CI on `master` | RED: `vulncheck` fails on `7e20c05` (go1.27.4 stdlib CVEs); fix written, uncommitted |
-| wrapcheck (35 findings) | Config fixed (`7e20c05`); lint re-verification inconclusive (timeout) |
-| cue-vet (2 errors) | Fixed, verified before the later `GOTOOLCHAIN` edit; not re-verified after |
-| govulncheck (4 stdlib CVEs) | `GOTOOLCHAIN: go1.27.5` pin written in both workflows; local proof green; CI proof pending |
-| nix-checker (2 findings) | `vendorHash.nix` extracted (fleet convention); nix build green; tool re-check pending |
-| file-size-check (5 files), art-dupl (16), branching-flow (34) | Unchanged; split and dedup plans designed, not executed |
-| docs-gates (3 errors), doc age (3), lychee (2) | Untouched |
-| AGENTS.md, CHANGELOG | Not updated |
+| Area                                                          | State                                                                                                                                                           |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build break (`ErrPartialFailure.WithContextf undefined`)      | Fixed, tested, committed and pushed by the auto-commit daemon (`ad57a3b`, `2a611b4`)                                                                            |
+| Root cause                                                    | Source-verified: BuildFlow's embedded erraudit repairer applies auto-fixes that skip `//nolint` suppression, and erraudit's load-bearing check is package-local |
+| CI on `master`                                                | RED: `vulncheck` fails on `7e20c05` (go1.27.4 stdlib CVEs); fix written, uncommitted                                                                            |
+| wrapcheck (35 findings)                                       | Config fixed (`7e20c05`); lint re-verification inconclusive (timeout)                                                                                           |
+| cue-vet (2 errors)                                            | Fixed, verified before the later `GOTOOLCHAIN` edit; not re-verified after                                                                                      |
+| govulncheck (4 stdlib CVEs)                                   | `GOTOOLCHAIN: go1.27.5` pin written in both workflows; local proof green; CI proof pending                                                                      |
+| nix-checker (2 findings)                                      | `vendorHash.nix` extracted (fleet convention); nix build green; tool re-check pending                                                                           |
+| file-size-check (5 files), art-dupl (16), branching-flow (34) | Unchanged; split and dedup plans designed, not executed                                                                                                         |
+| docs-gates (3 errors), doc age (3), lychee (2)                | Untouched                                                                                                                                                       |
+| AGENTS.md, CHANGELOG                                          | Not updated                                                                                                                                                     |
 
 ## a) FULLY DONE
 
@@ -111,8 +111,8 @@
    - `engine_test.go`: FetchAll tests into `engine_fetch_test.go`, the registry
      classification tests plus `newStatusServer` into `npm_test.go`,
      `TestConfigValidate_ClampsZeroValues` into `config_test.go`.
-   Why not started: the user interrupted for this report. Priority: high, these
-   are the only `error` severity findings left that are purely in upd's control.
+     Why not started: the user interrupted for this report. Priority: high, these
+     are the only `error` severity findings left that are purely in upd's control.
 2. **art-dupl, 16 findings, all in `cmd/upd/main_e2e_test.go`.** Every finding is
    the same duplicated fixture block (mock registry, temp `package.json`,
    `runE`, buffers). Plan: `runE2EFixture` / `mustRunE2E` / `assertE2EFile`
@@ -247,43 +247,43 @@
 
 ## f) Up to 50 things to get done next
 
-| # | Task | Impact | Effort | Category |
-| --- | --- | --- | --- | --- |
-| 1 | Re-verify `buildflow -s cue-vet` and `-s actionlint` after the `GOTOOLCHAIN` env edit | Critical | S | Quality |
-| 2 | Run one clean `buildflow -s golangci-lint`; confirm 0 findings and no timeout | High | S | Quality |
-| 3 | Let the daemon commit the workflow pins, then confirm a green CI run on the new head (`vulncheck` with go1.27.5) | Critical | S | Bug |
-| 4 | Run `buildflow --fix --build-mode=full` end to end and confirm no step fails and the tree is unchanged by repairs | Critical | M | Quality |
-| 5 | Update AGENTS.md: erraudit constructor rule, wrapcheck decision, `GOTOOLCHAIN` pin maintenance, `vendorHash.nix`, rewritten ERRAUDIT paragraph, `go-atomic-write` v0.7.0 | Critical | S | Documentation |
-| 6 | File or fix the BuildFlow repairer defect (`FilterSuppressed` missing in `errauditSDKRepairer`) | High | S (file) / M (fix) | Bug |
-| 7 | File the erraudit gap: load-bearing check is package-local | Medium | S | Bug |
-| 8 | Add `## [Unreleased]` to CHANGELOG.md: build fix, wrapcheck config, workflow policy, toolchain pin | Medium | S | Documentation |
-| 9 | Split `render.go`: JSON output into `render_json.go` | Medium | S | Quality |
-| 10 | Split `config.go` into `command.go`, `env.go`, `color.go`, `flag_suggest.go` | Medium | M | Quality |
-| 11 | Split `config_test.go` to mirror the source split | Medium | M | Quality |
-| 12 | Split `engine_test.go`: `engine_fetch_test.go`, registry tests into `npm_test.go`, config test into `config_test.go` | Medium | M | Quality |
-| 13 | Deduplicate `cmd/upd/main_e2e_test.go` with `runE2EFixture` / `mustRunE2E` / `assertE2EFile`; closes TODO_LIST #11 | Medium | M | Quality |
-| 14 | Add a unit test for `NewPartialFailureError` (`errors.Is` against `ErrPartialFailure`, `error_count` context, exit code 1) | Medium | S | Quality |
-| 15 | Fix the stale comment in `aggregateFailures` | Low | S | Cleanup |
-| 16 | Fix the `TestEngineGreatestMode` fixture (`latest` is `"react"`) | Low | S | Bug |
-| 17 | Triage the 34 branching-flow findings: read `diff.go`, record the deliberate non-fixs in AGENTS.md, rewrite the Levenshtein loop with preallocated rows | Low | S | Quality |
-| 18 | Re-run `buildflow -s nix-checker` after `vendorHash.nix` | Low | S | Quality |
-| 19 | Run `docs-gates annotate`, `docs-gates freshness --audit-all`, `docs-gates cadence` and fix the three errors | Medium | M | Documentation |
-| 20 | Harvest this section into TODO_LIST.md and ROADMAP.md (docs-health HARVEST) | Medium | S | Documentation |
-| 21 | Add `exclude_path = ['docs/research/archived']` to `lychee.toml` (BuildFlow preflight hint) | Low | S | Quality |
-| 22 | Check README.md, FEATURES.md and TODO_LIST.md for staleness (doc-files-age-check, 22 days) | Low | S | Documentation |
-| 23 | Watch nixpkgs for go 1.27.5, then re-lock `flake.lock` so the Nix-built binary stops embedding the go1.27.4 stdlib | High | S | Security |
-| 24 | Bump the host Go (SystemNix) once nixpkgs ships 1.27.5, so local BuildFlow govulncheck is clean | Medium | S | Security |
-| 25 | Check why CI failed on `bbb0769` | Low | S | Bug |
-| 26 | Decide on a `GOTOOLCHAIN` pin guard script, or document the bump trigger in AGENTS.md | Low | S | Documentation |
-| 27 | Decide whether `.buildflow.yml` should pin `GOTOOLCHAIN` locally | Low | S | Quality |
-| 28 | Restart the Go LSP so the editor stops showing the pre-fix compile error | Low | S | Cleanup |
-| 29 | Run `erraudit nolint-audit` to confirm no stale `//nolint:erraudit` remains | Low | S | Quality |
-| 30 | Run `buildflow -s dprint-format --fix` and `-s golangci-lint-auto-configure` to confirm the edited files are format-clean | Low | S | Quality |
-| 31 | After CI is green and the splits land: cut a patch release with the fix and the toolchain pin (go-release skill) | High | M | Release |
-| 32 | Resolve the second checkout `/home/lars/forks/upd` (identical clone of the same origin): keep, remove, or repurpose | Low | S | Cleanup |
-| 33 | Restore or consciously drop the vanished "stale nix eval-cache on dirty trees" gotcha (text in the appendix) | Low | S | Documentation |
-| 34 | Add an e2e assertion that `--verbose` output exposes the `error_count` context of the partial-failure error | Low | S | Quality |
-| 35 | Re-check the existing TODO_LIST #4 to #10 items against the split file names once the split lands (their notes cite line numbers) | Low | S | Documentation |
+| #  | Task                                                                                                                                                                     | Impact   | Effort             | Category      |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------------------ | ------------- |
+| 1  | Re-verify `buildflow -s cue-vet` and `-s actionlint` after the `GOTOOLCHAIN` env edit                                                                                    | Critical | S                  | Quality       |
+| 2  | Run one clean `buildflow -s golangci-lint`; confirm 0 findings and no timeout                                                                                            | High     | S                  | Quality       |
+| 3  | Let the daemon commit the workflow pins, then confirm a green CI run on the new head (`vulncheck` with go1.27.5)                                                         | Critical | S                  | Bug           |
+| 4  | Run `buildflow --fix --build-mode=full` end to end and confirm no step fails and the tree is unchanged by repairs                                                        | Critical | M                  | Quality       |
+| 5  | Update AGENTS.md: erraudit constructor rule, wrapcheck decision, `GOTOOLCHAIN` pin maintenance, `vendorHash.nix`, rewritten ERRAUDIT paragraph, `go-atomic-write` v0.7.0 | Critical | S                  | Documentation |
+| 6  | File or fix the BuildFlow repairer defect (`FilterSuppressed` missing in `errauditSDKRepairer`)                                                                          | High     | S (file) / M (fix) | Bug           |
+| 7  | File the erraudit gap: load-bearing check is package-local                                                                                                               | Medium   | S                  | Bug           |
+| 8  | Add `## [Unreleased]` to CHANGELOG.md: build fix, wrapcheck config, workflow policy, toolchain pin                                                                       | Medium   | S                  | Documentation |
+| 9  | Split `render.go`: JSON output into `render_json.go`                                                                                                                     | Medium   | S                  | Quality       |
+| 10 | Split `config.go` into `command.go`, `env.go`, `color.go`, `flag_suggest.go`                                                                                             | Medium   | M                  | Quality       |
+| 11 | Split `config_test.go` to mirror the source split                                                                                                                        | Medium   | M                  | Quality       |
+| 12 | Split `engine_test.go`: `engine_fetch_test.go`, registry tests into `npm_test.go`, config test into `config_test.go`                                                     | Medium   | M                  | Quality       |
+| 13 | Deduplicate `cmd/upd/main_e2e_test.go` with `runE2EFixture` / `mustRunE2E` / `assertE2EFile`; closes TODO_LIST #11                                                       | Medium   | M                  | Quality       |
+| 14 | Add a unit test for `NewPartialFailureError` (`errors.Is` against `ErrPartialFailure`, `error_count` context, exit code 1)                                               | Medium   | S                  | Quality       |
+| 15 | Fix the stale comment in `aggregateFailures`                                                                                                                             | Low      | S                  | Cleanup       |
+| 16 | Fix the `TestEngineGreatestMode` fixture (`latest` is `"react"`)                                                                                                         | Low      | S                  | Bug           |
+| 17 | Triage the 34 branching-flow findings: read `diff.go`, record the deliberate non-fixs in AGENTS.md, rewrite the Levenshtein loop with preallocated rows                  | Low      | S                  | Quality       |
+| 18 | Re-run `buildflow -s nix-checker` after `vendorHash.nix`                                                                                                                 | Low      | S                  | Quality       |
+| 19 | Run `docs-gates annotate`, `docs-gates freshness --audit-all`, `docs-gates cadence` and fix the three errors                                                             | Medium   | M                  | Documentation |
+| 20 | Harvest this section into TODO_LIST.md and ROADMAP.md (docs-health HARVEST)                                                                                              | Medium   | S                  | Documentation |
+| 21 | Add `exclude_path = ['docs/research/archived']` to `lychee.toml` (BuildFlow preflight hint)                                                                              | Low      | S                  | Quality       |
+| 22 | Check README.md, FEATURES.md and TODO_LIST.md for staleness (doc-files-age-check, 22 days)                                                                               | Low      | S                  | Documentation |
+| 23 | Watch nixpkgs for go 1.27.5, then re-lock `flake.lock` so the Nix-built binary stops embedding the go1.27.4 stdlib                                                       | High     | S                  | Security      |
+| 24 | Bump the host Go (SystemNix) once nixpkgs ships 1.27.5, so local BuildFlow govulncheck is clean                                                                          | Medium   | S                  | Security      |
+| 25 | Check why CI failed on `bbb0769`                                                                                                                                         | Low      | S                  | Bug           |
+| 26 | Decide on a `GOTOOLCHAIN` pin guard script, or document the bump trigger in AGENTS.md                                                                                    | Low      | S                  | Documentation |
+| 27 | Decide whether `.buildflow.yml` should pin `GOTOOLCHAIN` locally                                                                                                         | Low      | S                  | Quality       |
+| 28 | Restart the Go LSP so the editor stops showing the pre-fix compile error                                                                                                 | Low      | S                  | Cleanup       |
+| 29 | Run `erraudit nolint-audit` to confirm no stale `//nolint:erraudit` remains                                                                                              | Low      | S                  | Quality       |
+| 30 | Run `buildflow -s dprint-format --fix` and `-s golangci-lint-auto-configure` to confirm the edited files are format-clean                                                | Low      | S                  | Quality       |
+| 31 | After CI is green and the splits land: cut a patch release with the fix and the toolchain pin (go-release skill)                                                         | High     | M                  | Release       |
+| 32 | Resolve the second checkout `/home/lars/forks/upd` (identical clone of the same origin): keep, remove, or repurpose                                                      | Low      | S                  | Cleanup       |
+| 33 | Restore or consciously drop the vanished "stale nix eval-cache on dirty trees" gotcha (text in the appendix)                                                             | Low      | S                  | Documentation |
+| 34 | Add an e2e assertion that `--verbose` output exposes the `error_count` context of the partial-failure error                                                              | Low      | S                  | Quality       |
+| 35 | Re-check the existing TODO_LIST #4 to #10 items against the split file names once the split lands (their notes cite line numbers)                                        | Low      | S                  | Documentation |
 
 ## g) Questions I can not answer myself
 
@@ -308,23 +308,23 @@
 
 ## Appendix A: Evidence log
 
-| When (CET) | Check | Command | Result |
-| --- | --- | --- | --- |
-| 12-11 20:0x | Build and vet | `GOEXPERIMENT=jsonv2 go build ./... && go vet ./...` | `BUILD_VET_OK` |
-| 12-11 20:0x | erraudit detect | `erraudit lint ./...` | no output |
-| 12-11 20:0x | erraudit unsuppressed | `erraudit lint ./... --no-suppress` | 10 findings, all "load-bearing" |
-| 12-11 20:0x | erraudit fix preview | `erraudit fix ./... --no-suppress` | `No auto-fixable violations found (20 diagnostic(s) detected)` |
-| 12-11 20:14 | Commits | `git log` | `2a611b4`, `bed45c0`, `ad57a3b`, `7e20c05` (daemon, pushed) |
-| 12-11 22:3x | Race tests | `go test -race -count=1 ./...` | `ok` for `upd` and `cmd/upd` |
-| 12-11 22:35 | cue-vet | `buildflow -s cue-vet --format finding` | total 0 (before the `GOTOOLCHAIN` edit) |
-| 12-11 22:35 | actionlint | `buildflow -s actionlint --format finding` | total 0 (before the `GOTOOLCHAIN` edit) |
-| 12-11 22:40 | CI state | `gh api repos/LarsArtmann/upd/actions/runs` | run 48857002173 on `7e20c05` failure: `vulncheck` only |
-| 12-11 22:4x | govulncheck, host toolchain | `govulncheck ./...` | exit 3 (go1.27.4) |
-| 12-11 22:4x | govulncheck, pinned | `GOTOOLCHAIN=go1.27.5 govulncheck ./...` | exit 0, `No vulnerabilities found.` |
-| 12-11 22:44 to 22:58 | Nix build | `nix build .#checks.x86_64-linux.build --no-link -L` | `nix_exit=0` |
-| 12-11 22:44 to 22:57 | Finding lists | `buildflow -s art-dupl`, `-s branching-flow`, `-s file-size-check` | 16, 34, 5 findings |
-| 12-11 ~22:33 | golangci-lint direct | `golangci-lint run ./...` (v2.15.0) | `0 issues.` then `Timeout exceeded` (inconclusive) |
-| 12-12 02:05 | Git state | `git status --short`, `git rev-parse` | HEAD `7e20c05` = `origin/master` = remote; 4 files uncommitted |
+| When (CET)           | Check                       | Command                                                            | Result                                                         |
+| -------------------- | --------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------- |
+| 12-11 20:0x          | Build and vet               | `GOEXPERIMENT=jsonv2 go build ./... && go vet ./...`               | `BUILD_VET_OK`                                                 |
+| 12-11 20:0x          | erraudit detect             | `erraudit lint ./...`                                              | no output                                                      |
+| 12-11 20:0x          | erraudit unsuppressed       | `erraudit lint ./... --no-suppress`                                | 10 findings, all "load-bearing"                                |
+| 12-11 20:0x          | erraudit fix preview        | `erraudit fix ./... --no-suppress`                                 | `No auto-fixable violations found (20 diagnostic(s) detected)` |
+| 12-11 20:14          | Commits                     | `git log`                                                          | `2a611b4`, `bed45c0`, `ad57a3b`, `7e20c05` (daemon, pushed)    |
+| 12-11 22:3x          | Race tests                  | `go test -race -count=1 ./...`                                     | `ok` for `upd` and `cmd/upd`                                   |
+| 12-11 22:35          | cue-vet                     | `buildflow -s cue-vet --format finding`                            | total 0 (before the `GOTOOLCHAIN` edit)                        |
+| 12-11 22:35          | actionlint                  | `buildflow -s actionlint --format finding`                         | total 0 (before the `GOTOOLCHAIN` edit)                        |
+| 12-11 22:40          | CI state                    | `gh api repos/LarsArtmann/upd/actions/runs`                        | run 48857002173 on `7e20c05` failure: `vulncheck` only         |
+| 12-11 22:4x          | govulncheck, host toolchain | `govulncheck ./...`                                                | exit 3 (go1.27.4)                                              |
+| 12-11 22:4x          | govulncheck, pinned         | `GOTOOLCHAIN=go1.27.5 govulncheck ./...`                           | exit 0, `No vulnerabilities found.`                            |
+| 12-11 22:44 to 22:58 | Nix build                   | `nix build .#checks.x86_64-linux.build --no-link -L`               | `nix_exit=0`                                                   |
+| 12-11 22:44 to 22:57 | Finding lists               | `buildflow -s art-dupl`, `-s branching-flow`, `-s file-size-check` | 16, 34, 5 findings                                             |
+| 12-11 ~22:33         | golangci-lint direct        | `golangci-lint run ./...` (v2.15.0)                                | `0 issues.` then `Timeout exceeded` (inconclusive)             |
+| 12-12 02:05          | Git state                   | `git status --short`, `git rev-parse`                              | HEAD `7e20c05` = `origin/master` = remote; 4 files uncommitted |
 
 ## Appendix B: Root cause chain (source-verified)
 
