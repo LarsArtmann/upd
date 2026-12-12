@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [master]
 
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: go1.27.5
+
 jobs:
   build:
     runs-on: ubuntu-latest
